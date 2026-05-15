@@ -20,7 +20,6 @@ enum AppDestination: Hashable {
 
 // MARK: - AppRouter
 
-@MainActor
 final class AppRouter: ObservableObject {
     @Published var path = NavigationPath()
 
