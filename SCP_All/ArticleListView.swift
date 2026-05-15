@@ -105,8 +105,8 @@ private struct ArticleCardBody: View {
                 .padding(.top, 12)
                 .padding(.bottom, 12)
                 .padding(.leading, 14)
-                // Reserve space on right for overlaid action buttons
-                .padding(.trailing, 52)
+                // Reserve space on right for the three-dot menu button
+                .padding(.trailing, 40)
 
                 Spacer()
             }
@@ -119,44 +119,41 @@ private struct ArticleCardBody: View {
     }
 }
 
-// MARK: - Card action buttons (overlaid, intercept touches in their area)
+// MARK: - Card action buttons (three-dot context menu, Android-style)
 
 private struct ArticleCardActions: View {
     let item: ScpItem
     let onAction: (DownloadFlag) -> Void
 
     var body: some View {
-        VStack(spacing: 6) {
-            Button {
-                onAction(.fav)
-            } label: {
-                heartIcon(filled: item.fav == 1)
-                    .font(.system(size: 14))
-                    .foregroundColor(Color(hex: "#8B95A5"))
+        Menu {
+            Button { onAction(.fav) } label: {
+                Label(
+                    item.fav == 1 ? "Remove from favorites" : "Add to favorites",
+                    systemImage: item.fav == 1 ? "heart.fill" : "heart"
+                )
             }
-            Button {
-                onAction(.bookmark)
-            } label: {
-                Image(systemName: item.bookmark == 1 ? "bookmark.fill" : "bookmark")
-                    .font(.system(size: 14))
-                    .foregroundColor(Color(hex: "#8B95A5"))
+            Button { onAction(.bookmark) } label: {
+                Label(
+                    item.bookmark == 1 ? "Remove bookmark" : "Add bookmark",
+                    systemImage: item.bookmark == 1 ? "bookmark.fill" : "bookmark"
+                )
             }
-            Button {
-                onAction(.save)
-            } label: {
-                Image(systemName: item.save == 1 ? "trash" : "arrow.down.circle")
-                    .font(.system(size: 14))
-                    .foregroundColor(Color(hex: "#8B95A5"))
+            Button { onAction(.save) } label: {
+                Label(
+                    item.save == 1 ? "Delete saved" : "Save offline",
+                    systemImage: item.save == 1 ? "trash" : "arrow.down.circle"
+                )
             }
-            if item.eye == 1 {
-                Image(systemName: "eye")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(hex: "#8B95A5"))
-                    .opacity(0.85)
-            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(Color(hex: "#8B95A5"))
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
         }
-        .padding(.top, 10)
-        .padding(.trailing, 12)
+        .padding(.top, 8)
+        .padding(.trailing, 10)
     }
 }
 

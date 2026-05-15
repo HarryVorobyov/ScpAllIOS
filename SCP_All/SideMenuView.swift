@@ -7,19 +7,7 @@ struct SideMenuView: View {
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            // Dim background — tap to close
-            Color.black.opacity(0.5)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    withAnimation(.easeOut(duration: 0.22)) { isShowing = false }
-                }
-
-            // Drawer panel
-            drawerPanel
-                .frame(width: 280)
-                .transition(.move(edge: .leading))
-        }
+        drawerPanel
     }
 
     // MARK: - Drawer panel
@@ -62,6 +50,9 @@ struct SideMenuView: View {
                     menuDivider
                     menuItem(icon: "envelope", label: "Send Feedback") {
                         sendFeedbackEmail()
+                    }
+                    menuItem(icon: "square.and.arrow.up", label: "Share App") {
+                        shareApp()
                     }
                 }
             }
@@ -133,6 +124,15 @@ struct SideMenuView: View {
         if let url = URL(string: "mailto:support@scpreader.app") {
             UIApplication.shared.open(url)
         }
+    }
+
+    private func shareApp() {
+        withAnimation(.easeOut(duration: 0.22)) { isShowing = false }
+        let text = "SCP Reader — SCP Foundation Database"
+        let av = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let vc = scene.windows.first?.rootViewController else { return }
+        vc.present(av, animated: true)
     }
 }
 

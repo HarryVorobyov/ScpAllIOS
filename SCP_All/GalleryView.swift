@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - GalleryEntry (for full gallery, not just carousel)
+// MARK: - GalleryItem
 
 struct GalleryItem: Identifiable {
     let id = UUID()
@@ -9,16 +9,14 @@ struct GalleryItem: Identifiable {
     let abbr: String?
 }
 
-// MARK: - GalleryPreviewSession (in-memory singleton)
+// MARK: - GalleryPreviewSession
 
 final class GalleryPreviewSession {
     static let shared = GalleryPreviewSession()
     private(set) var items: [GalleryItem] = []
-    private(set) var startIndex: Int = 0
     private init() {}
-    func replace(_ items: [GalleryItem], startIndex: Int = 0) {
+    func replace(_ items: [GalleryItem]) {
         self.items = items
-        self.startIndex = startIndex
     }
 }
 
@@ -26,7 +24,11 @@ final class GalleryPreviewSession {
 
 struct GalleryView: View {
     @StateObject private var vm = GalleryViewModel()
-    private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+    private let columns = [
+        GridItem(.flexible(), spacing: 3),
+        GridItem(.flexible(), spacing: 3),
+        GridItem(.flexible(), spacing: 3)
+    ]
 
     var body: some View {
         ZStack {
@@ -60,9 +62,7 @@ struct GalleryView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    vm.toggleSort()
-                } label: {
+                Button { vm.toggleSort() } label: {
                     Image(systemName: vm.isSortRandom ? "shuffle" : "list.number")
                         .foregroundColor(Color(hex: "#E8EAED"))
                 }
@@ -76,10 +76,28 @@ struct GalleryView: View {
 
 private struct GalleryCell: View {
     let entry: GalleryItem
+
     var body: some View {
-        SCPAsyncImage(url: entry.imageUrl) { Color(hex: "#0F141C") }
-            .aspectRatio(1, contentMode: .fill)
+        Color(hex: "#0F141C")
+            .aspectRatio(1, contentMode: .fit)
+            .overlay(
+                SCPAsyncImage(url: entry.imageUrl) { Color(hex: "#0F141C") }
+                    .scaledToFill()
+            )
             .clipped()
+            .overlay(alignment: .topLeading) {
+                if let abbr = entry.abbr, !abbr.isEmpty {
+                    Text(abbr)
+                        .font(.system(size: 10))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 3)
+                        .background(Color.black.opacity(0.55))
+                        .cornerRadius(4)
+                        .padding(4)
+                }
+            }
     }
 }
 
@@ -123,7 +141,6 @@ final class GalleryViewModel: ObservableObject {
                 self.items = self.isSortRandom ? self.orderedItems.shuffled() : self.orderedItems
                 self.offset += rows.count
                 self.isLoading = false
-                // Update session for detail view
                 GalleryPreviewSession.shared.replace(self.items)
             }
         }
@@ -144,21 +161,23 @@ struct GalleryDetailView: View {
     let startIndex: Int
     @State private var current: Int
     @State private var entries: [GalleryItem]
+    @StateObject private var detailVM = GalleryDetailVM()
 
     init(scpId: Int, startIndex: Int) {
         self.scpId = scpId
         self.startIndex = startIndex
         let session = GalleryPreviewSession.shared.items
         _entries = State(initialValue: session.isEmpty ? [] : session)
-        _current = State(initialValue: min(startIndex, max(0, session.count - 1)))
+        // Find by scpId first: carousel passes its own index, not the full-gallery session index.
+        let found = session.firstIndex(where: { $0.scpId == scpId })
+        _current = State(initialValue: found ?? min(startIndex, max(0, session.count - 1)))
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             Color.black.ignoresSafeArea()
             if entries.isEmpty {
-                Text("No images")
-                    .foregroundColor(.white)
+                Text("No images").foregroundColor(.white)
             } else {
                 TabView(selection: $current) {
                     ForEach(Array(entries.enumerated()), id: \.offset) { idx, entry in
@@ -168,6 +187,8 @@ struct GalleryDetailView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .automatic))
+
+                bottomBar
             }
         }
         .navigationTitle(entries[safe: current]?.abbr ?? "")
@@ -175,15 +196,94 @@ struct GalleryDetailView: View {
         .toolbarBackground(Color(hex: "#0D1117"), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar {
-            if let id = entries[safe: current]?.scpId {
-                ToolbarItem(placement: .topBarTrailing) {
+        .onAppear { loadForCurrent() }
+        .onChange(of: current) { _ in loadForCurrent() }
+    }
+
+    private var bottomBar: some View {
+        HStack(spacing: 0) {
+            Text(entries[safe: current]?.abbr ?? "")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Color(hex: "#E8EAED"))
+                .lineLimit(1)
+
+            Spacer()
+
+            HStack(spacing: 22) {
+                Button { detailVM.toggleFav() } label: {
+                    heartIcon(filled: detailVM.scpItem?.fav == 1)
+                        .font(.system(size: 20))
+                        .foregroundColor(detailVM.scpItem?.fav == 1 ? .red : Color(hex: "#E8EAED"))
+                }
+
+                Button { detailVM.toggleBookmark() } label: {
+                    Image(systemName: detailVM.scpItem?.bookmark == 1 ? "bookmark.fill" : "bookmark")
+                        .font(.system(size: 20))
+                        .foregroundColor(Color(hex: "#E8EAED"))
+                }
+
+                Button { detailVM.toggleSave() } label: {
+                    Image(systemName: detailVM.scpItem?.save == 1 ? "trash" : "arrow.down.circle")
+                        .font(.system(size: 20))
+                        .foregroundColor(Color(hex: "#E8EAED"))
+                }
+
+                if let id = detailVM.scpItem?.id {
                     NavigationLink(value: AppDestination.articleReader(scpId: id)) {
                         Image(systemName: "doc.text")
+                            .font(.system(size: 20))
                             .foregroundColor(Color(hex: "#E8EAED"))
                     }
                 }
             }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .padding(.bottom, 8)
+        .background(Color(hex: "#0D1117").opacity(0.92))
+    }
+
+    private func loadForCurrent() {
+        guard let id = entries[safe: current]?.scpId else { return }
+        detailVM.load(id: id)
+    }
+}
+
+// MARK: - GalleryDetailVM
+
+@MainActor
+final class GalleryDetailVM: ObservableObject {
+    @Published var scpItem: ScpItem? = nil
+
+    func load(id: Int) {
+        Task.detached { [weak self] in
+            let item = AppDatabase.shared.scpById(id)
+            await MainActor.run { self?.scpItem = item }
+        }
+    }
+
+    func toggleFav() {
+        guard let item = scpItem else { return }
+        DownloadManager.shared.addTaskFav(item, position: 0)
+        scheduleReload(id: item.id ?? 0)
+    }
+
+    func toggleBookmark() {
+        guard let item = scpItem else { return }
+        DownloadManager.shared.addTaskBookmark(item, position: 0)
+        scheduleReload(id: item.id ?? 0)
+    }
+
+    func toggleSave() {
+        guard let item = scpItem else { return }
+        DownloadManager.shared.addTaskSave(item, position: 0)
+        scheduleReload(id: item.id ?? 0)
+    }
+
+    private func scheduleReload(id: Int) {
+        Task {
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            load(id: id)
         }
     }
 }

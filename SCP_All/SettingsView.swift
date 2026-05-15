@@ -137,8 +137,8 @@ private struct PreviewWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ wv: WKWebView, context: Context) {
-        let bg    = isDark ? "#323232" : "#ffffff"
-        let text  = isDark ? "#A9B7C6" : "#000000"
+        let bg   = isDark ? "#323232" : "#ffffff"
+        let text = isDark ? "#A9B7C6" : "#000000"
         let html = """
         <html><head>
         <meta name='viewport' content='width=device-width'>
@@ -151,8 +151,9 @@ private struct PreviewWebView: UIViewRepresentable {
         </body></html>
         """
         wv.loadHTMLString(html, baseURL: nil)
-        wv.evaluateJavaScript(
-            "document.documentElement.style.webkitTextSizeAdjust='\(zoomPercent)%';") { _, _ in }
+        if #available(iOS 14.0, *) {
+            wv.pageZoom = CGFloat(zoomPercent) / 100.0
+        }
     }
 }
 

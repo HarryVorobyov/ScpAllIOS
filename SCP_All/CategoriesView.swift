@@ -48,14 +48,26 @@ struct CategoriesView: View {
                 .padding(.bottom, 20)
             }
 
-            // Side drawer overlay
+            // Dim background — separate condition so it fades independently
+            if showDrawer {
+                Color.black.opacity(0.5)
+                    .ignoresSafeArea()
+                    .zIndex(5)
+                    .transition(.opacity)
+                    .onTapGesture {
+                        withAnimation(.easeOut(duration: 0.25)) { showDrawer = false }
+                    }
+            }
+
+            // Panel — separate condition so it slides independently
             if showDrawer {
                 SideMenuView(isShowing: $showDrawer)
+                    .frame(width: 280)
                     .zIndex(10)
-                    .transition(.opacity)
+                    .transition(.move(edge: .leading))
             }
         }
-        .animation(.easeInOut(duration: 0.22), value: showDrawer)
+        .animation(.easeInOut(duration: 0.25), value: showDrawer)
         .preferredColorScheme(.dark)
         .navigationTitle("SCP")
         .navigationBarTitleDisplayMode(.inline)
@@ -78,17 +90,9 @@ struct CategoriesView: View {
                     .foregroundColor(.scpTextPrimary)
             }
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
             NavigationLink(value: AppDestination.search) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(.scpTextPrimary)
-            }
-            NavigationLink(value: AppDestination.gallery) {
-                Image(systemName: "photo.stack")
-                    .foregroundColor(.scpTextPrimary)
-            }
-            NavigationLink(value: AppDestination.settings) {
-                Image(systemName: "gear")
                     .foregroundColor(.scpTextPrimary)
             }
         }

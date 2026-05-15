@@ -277,37 +277,44 @@ struct ReaderWebView: UIViewRepresentable {
 
         func webView(_ wv: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            // Only intercept user-initiated link taps; allow programmatic loads (loadHTMLString, redirects)
-            guard action.navigationType == .linkActivated,
-                  let url = action.request.url else { decisionHandler(.allow); return }
+            guard let url = action.request.url else { decisionHandler(.allow); return }
             let str = url.absoluteString
-            let base = AppSettings.baseUrl
 
-            let allowed = url.scheme == "data"
-                || str == "about:blank"
-                || str.hasPrefix(base)
+            // Allow all non-http(s) navigations (data:, file:, about:, etc.)
+            guard url.scheme == "http" || url.scheme == "https" else {
+                decisionHandler(.allow); return
+            }
+
+            let base = AppSettings.baseUrl
+            // Internal URLs: our server, known SCP sites, or any URL containing "scp-"
+            if str.hasPrefix(base)
+                || str.lowercased().hasPrefix(base.replacingOccurrences(of: "https://", with: "http://"))
                 || str.contains("scp-wiki.wikidot.com")
                 || str.contains("scp-int.wikidot.com")
-                || url.scheme == "file"
-                || str.hasPrefix("data:")
+                || str.lowercased().contains("scp-") {
+                decisionHandler(.allow); return
+            }
 
-            if !allowed, url.scheme == "http" || url.scheme == "https" {
+            // External URL: only open Safari for user-initiated taps
+            if action.navigationType == .linkActivated {
                 decisionHandler(.cancel)
                 UIApplication.shared.open(url)
-                return
+            } else {
+                // Non-user-initiated navigation to external URL — cancel silently
+                decisionHandler(.cancel)
             }
-            decisionHandler(.allow)
         }
 
         func webView(_ wv: WKWebView, didFinish navigation: WKNavigation!) {
             wv.clearHistory()
-            // Inject theme JS
             wv.evaluateJavaScript(ReaderThemeJS.current) { _, _ in }
-            // Apply zoom
+            // Apply zoom via pageZoom (WKWebView native, matches Android setTextZoom)
             let zoom = AppSettings.readerZoomPercent
-            if zoom != 100 {
+            if #available(iOS 14.0, *) {
+                wv.pageZoom = CGFloat(zoom) / 100.0
+            } else if zoom != 100 {
                 wv.evaluateJavaScript(
-                    "document.documentElement.style.webkitTextSizeAdjust='\(zoom)%';") { _, _ in }
+                    "document.documentElement.style.zoom='\(zoom)%';") { _, _ in }
             }
         }
 
@@ -322,8 +329,11 @@ struct ReaderWebView: UIViewRepresentable {
         }
 
         @objc func handleRefresh(_ control: UIRefreshControl) {
-            webView?.reload()
+            // Calling reload() on a loadHTMLString-loaded WebView navigates to the base URL.
+            // Instead re-trigger the ViewModel load so ContentProvider re-fetches the article.
+            lastLoadedContent = ""
             control.endRefreshing()
+            Task { @MainActor in vm.load() }
         }
     }
 }
