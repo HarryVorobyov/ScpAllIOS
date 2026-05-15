@@ -1,0 +1,25 @@
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# Build output
+build/
+DerivedData/
+*.o
+*.d
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods (не используется, но на всякий)
+Pods/
+Podfile.lock
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+*.swp

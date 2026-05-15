@@ -1,0 +1,78 @@
+{
+  item:
+
+[
+    {
+      name:"Series I Tales",
+      url:"http://www.scp-wiki.net/scp-series-1-tales-edition"
+    },
+    {
+      name:"Series II Tales",
+      url:"http://www.scp-wiki.net/scp-series-2-tales-edition"
+    },
+    {
+      name:"Series III Tales",
+      url:"http://www.scp-wiki.net/scp-series-3-tales-edition"
+    },
+    {
+      name:"Series IV Tales",
+      url:"http://www.scp-wiki.net/scp-series-4-tales-edition"
+    },
+    {
+      name:"Series V Tales",
+      url:"http://www.scp-wiki.net/scp-series-5-tales-edition"
+    },
+    {
+      name:"Foundation Tales",
+      url:"http://www.scp-wiki.net/foundation-tales"
+    },
+    {
+      name:"Series Archive",
+      url:"http://www.scp-wiki.net/series-archive"
+    },
+    {
+      name:"Incident Reports",
+      url:"http://www.scp-wiki.net/incident-reports-eye-witness-interviews-and-personal-logs"
+    },
+    {
+      name:"CreepyPasta Archive",
+      url:"http://www.scp-wiki.net/creepy-pasta"
+    },
+    {
+      name:"Joke SCPs",
+      url:"http://www.scp-wiki.net/joke-scps"
+    },
+    {
+      name:"» Joke SCPs Tales",
+      url:"http://www.scp-wiki.net/joke-scps-tales-edition"
+    },
+    {
+      name:"Explained SCPs",
+      url:"http://www.scp-wiki.net/scp-ex"
+    },
+    {
+      name:"» Explained SCPs Tales",
+      url:"http://www.scp-wiki.net/explained-scps-tales-edition"
+    },
+    {
+      name:"Canons",
+      url:"http://www.scp-wiki.net/canon-hub"
+    },
+    {
+      name:"Groups of Interest",
+      url:"http://www.scp-wiki.net/groups-of-interest"
+    },
+    {
+      name:"Anomalous Items",
+      url:"http://www.scp-wiki.net/log-of-anomalous-items"
+    },
+    {
+      name:"Extranormal Events",
+      url:"http://www.scp-wiki.net/log-of-extranormal-events"
+    },
+    {
+      name:"Unexplained Locations",
+      url:"http://www.scp-wiki.net/log-of-unexplained-locations"
+    }
+    ]
+}
