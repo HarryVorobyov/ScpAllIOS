@@ -59,9 +59,7 @@ struct ArticleListView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
                     .id(item.id)
-                    .onAppear {
-                        if idx == vm.items.count - 10 { vm.loadNextPage() }
-                    }
+                    .onAppear { }
                 }
             }
             .padding(.top, 10)

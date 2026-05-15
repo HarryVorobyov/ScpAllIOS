@@ -1,4 +1,5 @@
 import SwiftUI
+internal import Combine
 import WebKit
 
 // MARK: - ArticleReaderView
