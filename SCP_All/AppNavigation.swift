@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // MARK: - Destinations
 
@@ -20,8 +21,16 @@ enum AppDestination: Hashable {
 
 // MARK: - AppRouter
 
+// @MainActor isolates mutable state to the main thread.
+// nonisolated objectWillChange satisfies ObservableObject's protocol requirement
+// that the publisher be accessible from any concurrency context (Swift 6).
+@MainActor
 final class AppRouter: ObservableObject {
-    @Published var path = NavigationPath()
+    nonisolated let objectWillChange = ObservableObjectPublisher()
+
+    var path = NavigationPath() {
+        willSet { objectWillChange.send() }
+    }
 
     func push(_ destination: AppDestination) {
         path.append(destination)
