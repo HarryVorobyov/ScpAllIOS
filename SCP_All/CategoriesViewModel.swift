@@ -94,8 +94,8 @@ private func sortHomeSeries(_ items: [String]) -> [String] {
     let unknown = items.filter { seriesToOrderNumber($0) == nil }
     let minusOne = known.filter { seriesToOrderNumber($0) == -1 }
     let rest = known.filter { seriesToOrderNumber($0) != -1 }
-        .sorted { (seriesToOrderNumber($0) ?? 0) > (seriesToOrderNumber($1) ?? 0) }
-    return minusOne + rest + unknown.sorted { $0.lowercased() < $1.lowercased() }
+        .sorted { (seriesToOrderNumber($0) ?? 0) < (seriesToOrderNumber($1) ?? 0) }
+    return rest + unknown.sorted { $0.lowercased() < $1.lowercased() } + minusOne
 }
 
 func seriesToOrderNumber(_ title: String) -> Int? {
