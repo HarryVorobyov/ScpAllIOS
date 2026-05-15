@@ -66,21 +66,11 @@ struct SideMenuView: View {
     // MARK: - Header
 
     private var drawerHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: "hazardsign")
-                .font(.system(size: 36))
-                .foregroundColor(Color(hex: "#8AB4FF"))
-                .padding(.bottom, 4)
-            Text("SCP Reader")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(Color(hex: "#E8EAED"))
-            Text("Foundation Database")
-                .font(.system(size: 12))
-                .foregroundColor(Color(hex: "#5C6B7A"))
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 60)
-        .padding(.bottom, 16)
+        Image("d_header")
+            .resizable()
+            .scaledToFill()
+            .frame(height: 160)
+            .clipped()
     }
 
     // MARK: - Menu item
