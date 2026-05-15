@@ -23,36 +23,25 @@ struct SideMenuView: View {
                     menuItem(icon: "globe", label: "Language / Язык") {
                         navigate(to: .languageChoice)
                     }
-                    menuDivider
-                    menuItem(icon: "magnifyingglass", label: "Search") {
-                        navigate(to: .search)
-                    }
-                    menuItem(icon: "photo.stack", label: "Gallery") {
-                        navigate(to: .gallery)
-                    }
-                    menuDivider
-                    menuItem(icon: "heart", label: "Favorites") {
-                        navigate(to: .favorites)
-                    }
-                    menuItem(icon: "arrow.down.circle", label: "Saved") {
-                        navigate(to: .saved)
-                    }
-                    menuItem(icon: "bookmark", label: "Bookmarks") {
-                        navigate(to: .bookmarks)
-                    }
-                    menuDivider
                     menuItem(icon: "gear", label: "Settings") {
                         navigate(to: .settings)
                     }
-                    menuItem(icon: "info.circle", label: "About") {
+                    menuItem(icon: "cup.and.saucer", label: "Coffee") {
+                        navigate(to: .about)
+                    }
+                    menuItem(icon: "info.circle", label: "About app") {
                         navigate(to: .about)
                     }
                     menuDivider
-                    menuItem(icon: "envelope", label: "Send Feedback") {
+                    menuItem(icon: "envelope", label: "Email developers") {
                         sendFeedbackEmail()
                     }
-                    menuItem(icon: "square.and.arrow.up", label: "Share App") {
+                    menuItem(icon: "square.and.arrow.up", label: "Share") {
                         shareApp()
+                    }
+                    menuDivider
+                    menuItem(icon: "rectangle.portrait.and.arrow.right", label: "Exit") {
+                        exit(0)
                     }
                 }
             }
